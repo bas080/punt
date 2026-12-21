@@ -63,7 +63,7 @@ class CreateReminderReceiverTest {
 
         val receiver = CreateReminderReceiver()
         val results = Bundle().apply {
-            putCharSequence(ReminderNotificationListenerService.KEY_TEXT_REPLY, "Buy apples")
+            putCharSequence(ReminderNotificationListenerService.KEY_TEXT_REPLY, "Buy apples #notify")
         }
         val intent = Intent(ReminderNotificationListenerService.ACTION_CREATE_REMINDER)
         RemoteInput.addResultsToIntent(
@@ -83,7 +83,7 @@ class CreateReminderReceiverTest {
                     org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
                     val notification = shadowNM.getNotification(ReminderNotificationListenerService.NOTIFICATION_ID)
                     val lines = notification?.extras?.getCharSequenceArray(android.app.Notification.EXTRA_TEXT_LINES)
-                    reminderPosted = lines?.any { it.toString() == "Buy apples" } == true
+                    reminderPosted = lines?.any { it.toString() == "Buy apples #notify" } == true
                     if (!reminderPosted) delay(10)
                 }
             }
@@ -92,7 +92,7 @@ class CreateReminderReceiverTest {
         org.junit.Assert.assertNotNull("Creating a reminder should directly update status notification", statusNotif)
         val textLines = statusNotif.extras.getCharSequenceArray(android.app.Notification.EXTRA_TEXT_LINES)
         assertEquals(1, textLines!!.size)
-        assertEquals("Buy apples", textLines[0].toString())
+        assertEquals("Buy apples #notify", textLines[0].toString())
     }
 
     @Test
