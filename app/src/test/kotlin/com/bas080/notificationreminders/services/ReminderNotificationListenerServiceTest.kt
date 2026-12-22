@@ -87,7 +87,7 @@ class ReminderNotificationListenerServiceTest {
     fun testStatusNotificationUpdatesOnReminderMatch() {
         val context = RuntimeEnvironment.getApplication()
 
-        insertReminder(context, "buy milk")
+        insertReminder(context, "buy milk #notify")
 
         val service = Robolectric.buildService(ReminderNotificationListenerService::class.java).create().get()
 
@@ -124,14 +124,14 @@ class ReminderNotificationListenerServiceTest {
         val textLines = statusNotif.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
         assertNotNull("Status notification should contain text lines for active reminders", textLines)
         assertEquals(1, textLines!!.size)
-        assertEquals("buy milk", textLines[0].toString())
+        assertEquals("buy milk #notify", textLines[0].toString())
     }
 
     @Test
     fun testStatusNotificationTitleTextAndContentIntent() {
         val context = RuntimeEnvironment.getApplication()
-        insertReminder(context, "Buy milk")
-        insertReminder(context, "Call mom", System.currentTimeMillis() + 3600000L)
+        insertReminder(context, "Buy milk #notify")
+        insertReminder(context, "Call mom #notify", System.currentTimeMillis() + 3600000L)
 
         Robolectric.buildService(ReminderNotificationListenerService::class.java).create().get()
 
@@ -150,7 +150,7 @@ class ReminderNotificationListenerServiceTest {
         val textLines = statusNotif.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
         assertNotNull("Status notification should have text lines for active items", textLines)
         assertEquals(1, textLines!!.size)
-        assertEquals("Buy milk", textLines[0].toString())
+        assertEquals("Buy milk #notify", textLines[0].toString())
 
         assertNotNull("Content intent should be set on status notification", statusNotif.contentIntent)
         val shadowPendingIntent = Shadows.shadowOf(statusNotif.contentIntent)
@@ -322,9 +322,9 @@ class ReminderNotificationListenerServiceTest {
             put(org.json.JSONObject().put("name", "Fitness").put("query", "#fitness"))
         }.toString()
 
-        insertReminder(context, "Run 5k #fitness")
-        insertReminder(context, "Gym #fitness", now + 3600000L)
-        insertReminder(context, "Work meeting #work")
+        insertReminder(context, "Run 5k #fitness #notify")
+        insertReminder(context, "Gym #fitness #notify", now + 3600000L)
+        insertReminder(context, "Work meeting #work #notify")
         prefs.edit()
             .putString("key_focus_profiles", profilesJson)
             .putString("key_active_focus_profile", "Fitness")
@@ -462,7 +462,7 @@ class ReminderNotificationListenerServiceTest {
     @Test
     fun testPostMatchNotificationUpdatesStatusNotification() {
         val context = RuntimeEnvironment.getApplication()
-        insertReminder(context, "Buy grocers")
+        insertReminder(context, "Buy grocers #notify")
 
         val service = Robolectric.buildService(ReminderNotificationListenerService::class.java).create().get()
 
@@ -475,7 +475,53 @@ class ReminderNotificationListenerServiceTest {
         assertNotNull("Status notification should be updated when postMatchNotification is called", statusNotif)
         val textLines = statusNotif.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
         assertNotNull("Status notification should contain active reminder lines", textLines)
-        assertEquals("Buy grocers", textLines!![0].toString())
+        assertEquals("Buy grocers #notify", textLines!![0].toString())
+    }
+
+    @Test
+    fun testStatusNotificationOnlyShowsNotifyTaggedReminders() {
+        val context = RuntimeEnvironment.getApplication()
+        insertReminder(context, "Buy milk #notify")
+        insertReminder(context, "Call mom")
+        insertReminder(context, "Read book #notify", System.currentTimeMillis() + 3600000L)
+        insertReminder(context, "Watch movie")
+
+        Robolectric.buildService(ReminderNotificationListenerService::class.java).create().get()
+
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shadowNM = Shadows.shadowOf(notificationManager)
+
+        val statusNotif = shadowNM.getNotification(ReminderNotificationListenerService.NOTIFICATION_ID)
+        assertNotNull("Status notification should be posted", statusNotif)
+
+        val statusText = statusNotif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        assertEquals("1 active • 1 punted", statusText)
+
+        val textLines = statusNotif.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+        assertNotNull("Status notification should have text lines", textLines)
+        assertEquals(1, textLines!!.size)
+        assertEquals("Buy milk #notify", textLines[0].toString())
+    }
+
+    @Test
+    fun testStatusNotificationShowsNoActiveRemindersWhenNoNotifyTags() {
+        val context = RuntimeEnvironment.getApplication()
+        insertReminder(context, "Buy milk")
+        insertReminder(context, "Call mom", System.currentTimeMillis() + 3600000L)
+
+        Robolectric.buildService(ReminderNotificationListenerService::class.java).create().get()
+
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shadowNM = Shadows.shadowOf(notificationManager)
+
+        val statusNotif = shadowNM.getNotification(ReminderNotificationListenerService.NOTIFICATION_ID)
+        assertNotNull("Status notification should be posted", statusNotif)
+
+        val statusText = statusNotif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        assertEquals("No active reminders", statusText)
+
+        val textLines = statusNotif.extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+        assertTrue("Status notification should have no text lines when no #notify tags", textLines == null || textLines.isEmpty())
     }
 
     @Test

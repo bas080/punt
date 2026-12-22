@@ -377,6 +377,9 @@ class ReminderNotificationListenerService : NotificationListenerService() {
                 if (reminder.isDone) {
                     continue
                 }
+                if (!reminder.text.contains("#notify", ignoreCase = true)) {
+                    continue
+                }
                 if (focusQueries.isNotEmpty()) {
                     val matchesAnyFocus = focusQueries.any { query ->
                         com.bas080.notificationreminders.utils.ReminderMatcher.matchesSearchQuery(reminder.text, query)
