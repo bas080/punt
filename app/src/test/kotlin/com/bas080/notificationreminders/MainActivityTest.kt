@@ -1839,7 +1839,7 @@ class MainActivityTest {
     @Test
     fun testRecurrenceTagSpanAppliedToRecurringTask() {
         val context = RuntimeEnvironment.getApplication()
-        seedTasks(context, "Water plants #every 1d #notify 1h" to null)
+        seedTasks(context, "Water plants #every 1d #notify" to null)
 
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
