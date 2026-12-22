@@ -2315,7 +2315,7 @@ class RemindersAdapter(
             val spannable = android.text.SpannableStringBuilder(reminderText)
 
             if (hasRecurrence) {
-                val tagMatches = Regex("(?i)#(?:every|repeat)(?:\\(([^)]+)\\)|[:/]?\\s*([^#\n]+)?)").findAll(reminderText)
+                val tagMatches = Regex("(?i)#every(?:\\(([^)]+)\\)|[:/]?\\s*([^#\n]+)?)").findAll(reminderText)
                 val textColor = ContextCompat.getColor(context, R.color.text_secondary)
                 for (tagMatch in tagMatches) {
                     val start = tagMatch.range.first
@@ -2329,7 +2329,7 @@ class RemindersAdapter(
             }
 
             if (hasNotify) {
-                val notifyMatches = Regex("(?i)#notify(?:\\(([^)]+)\\)|[:/]?\\s*([^#\n]+)?)").findAll(reminderText)
+                val notifyMatches = Regex("(?i)#notify\\b").findAll(reminderText)
                 val accentSubtleColor = ContextCompat.getColor(context, R.color.accent_subtle)
                 for (notifyMatch in notifyMatches) {
                     val start = notifyMatch.range.first

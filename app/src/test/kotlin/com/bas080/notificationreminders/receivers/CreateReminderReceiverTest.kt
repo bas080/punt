@@ -468,7 +468,7 @@ class CreateReminderReceiverTest {
         assertNotNull(parse3)
         assertEquals(30 * 60 * 1000L, parse3!!.first)
 
-        val parse4 = CreateReminderReceiver.parseRecurrenceDuration("Check status #repeat 4h #work", now)
+        val parse4 = CreateReminderReceiver.parseRecurrenceDuration("Check status #every 4h #work", now)
         assertNotNull(parse4)
         assertEquals(4 * 60 * 60 * 1000L, parse4!!.first)
 
@@ -478,7 +478,10 @@ class CreateReminderReceiverTest {
         val parse6 = CreateReminderReceiver.parseRecurrenceDuration("Message everyone tomorrow", now)
         org.junit.Assert.assertNull(parse6)
 
-        val parseMultiple = CreateReminderReceiver.parseRecurrenceDuration("Workout #every 2d #every 12h #repeat 1w", now)
+        val parseRepeatRemoved = CreateReminderReceiver.parseRecurrenceDuration("Check status #repeat 4h", now)
+        org.junit.Assert.assertNull("#repeat should no longer be recognized as recurrence", parseRepeatRemoved)
+
+        val parseMultiple = CreateReminderReceiver.parseRecurrenceDuration("Workout #every 2d #every 12h #every 1w", now)
         assertNotNull(parseMultiple)
         assertEquals(12 * 60 * 60 * 1000L, parseMultiple!!.first)
 
@@ -495,7 +498,7 @@ class CreateReminderReceiverTest {
         assertNotNull(parseMonthParenthesis)
         assertEquals(30 * 24 * 60 * 60 * 1000L, parseMonthParenthesis!!.first)
 
-        val parse3Months = CreateReminderReceiver.parseRecurrenceDuration("Quarterly checkup #repeat 3M", now)
+        val parse3Months = CreateReminderReceiver.parseRecurrenceDuration("Quarterly checkup #every 3M", now)
         assertNotNull(parse3Months)
         assertEquals(3 * 30 * 24 * 60 * 60 * 1000L, parse3Months!!.first)
 
@@ -515,21 +518,6 @@ class CreateReminderReceiverTest {
         }
         val expectedFriMs = friCal.timeInMillis - thuNow
         assertEquals(expectedFriMs, parseDays!!.first)
-    }
-
-    @Test
-    fun testParseNotifyDurations() {
-        val now = System.currentTimeMillis()
-
-        val list1 = CreateReminderReceiver.parseNotifyDurations("Meeting #notify 1d", now)
-        assertEquals(1, list1.size)
-        assertEquals(24 * 60 * 60 * 1000L, list1[0].first)
-
-        val listMultiple = CreateReminderReceiver.parseNotifyDurations("Appointment #notify 1d #notify(1h) #notify:15m", now)
-        assertEquals(3, listMultiple.size)
-        assertEquals(24 * 60 * 60 * 1000L, listMultiple[0].first)
-        assertEquals(60 * 60 * 1000L, listMultiple[1].first)
-        assertEquals(15 * 60 * 1000L, listMultiple[2].first)
     }
 
     @Test

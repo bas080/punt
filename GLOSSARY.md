@@ -16,7 +16,7 @@ This glossary defines key domain terms, concepts, and conventions used across th
   2. **Search Stage:** Search query typed into the search bar filters within the focused task subset.
 
 ### Recurrence
-* **Recurring Task:** A task containing recurrence tags like `#every 1d`, `#repeat 12h`, or `#every 1M`. When marked done, recurring tasks are automatically punted into the future by their recurrence interval rather than being marked with `#done`.
+* **Recurring Task:** A task containing recurrence tags like `#every 1d` or `#every 1M`. When marked done, recurring tasks are automatically punted into the future by their recurrence interval rather than being marked with `#done`.
 
 ### Tag
 * **Tag:** A label starting with `#` (e.g. `#work`, `#groceries`, `#done`). Used for search matching and state filtering.

@@ -254,7 +254,7 @@ test('Web PWA templates and assets', async (t) => {
     assert.ok(joined.includes('tag-recurrence'));
     assert.ok(joined.includes('#every 1d'));
     assert.ok(joined.includes('tag-notify'));
-    assert.ok(joined.includes('#notify loud'));
+    assert.ok(joined.includes('#notify</span> loud'), 'trailing words should stay outside the #notify tag span');
   });
 });
 

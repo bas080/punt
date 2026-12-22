@@ -442,8 +442,8 @@ const iconClear = html`<svg viewBox="0 0 24 24" width="16" height="16" fill="non
 
 const DEFAULT_PUNT_CHOICES = ['15m', '1h', '4h', '24h', '1w', '1M'];
 
-const RECURRENCE_TAG_REGEX = /#(?:every|repeat)(?:\(([^)]+)\)|[:/]?\s*([^#\n]+)?)/gi;
-const NOTIFY_TAG_REGEX = /#notify(?:\(([^)]+)\)|[:/]?\s*([^#\n]+)?)/g;
+const RECURRENCE_TAG_REGEX = /#every(?:\(([^)]+)\)|[:/]?\s*([^#\n]+)?)/gi;
+const NOTIFY_TAG_REGEX = /#notify\b/g;
 
 export function renderTaskText(text: string): TemplateResult | string {
   interface Segment {
