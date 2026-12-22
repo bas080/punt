@@ -1,4 +1,10 @@
-# Support #notify tags for Calendar VALARM reminders (#refine)
+# Support #notify tags for Calendar VALARM reminders (Declined / Won't Do)
+
+## Decision
+
+Declined. `#notify` is no longer a duration tag — it is only a visibility tag for the notification bar. Duration-based `#notify` syntax (`#notify 1d`, `#notify(1h)`, `#notify:15m`, `#notify1d`) has been removed from the app and web client, so the premise of this specification no longer holds.
+
+## Original Specification
 
 Refine specification for adding `VALARM` calendar alarms to exported/synced Calendar events when reminders contain `#notify` duration tags (e.g., `#notify 1d`, `#notify(1h)`, `#notify:15m`, `#notify1d`).
 

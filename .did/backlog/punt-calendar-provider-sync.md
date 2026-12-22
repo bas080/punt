@@ -4,5 +4,4 @@ Retain specification and backlog issue for integrating Punt reminders with Andro
 
 ### Requirements
 - Provide declarative projection of tasks to `CalendarContract.Events`.
-- Support `#notify` offset tags as `CalendarContract.Reminders` alarms.
 - Handle bi-directional syncing or importing of externally created events.
