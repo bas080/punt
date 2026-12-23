@@ -40,6 +40,7 @@ import com.bas080.notificationreminders.databinding.ActivityMainBinding
 import com.bas080.notificationreminders.receivers.CreateReminderReceiver
 import com.bas080.notificationreminders.services.ReminderNotificationListenerService
 import com.bas080.notificationreminders.utils.AppLogger
+import com.bas080.notificationreminders.utils.TagHighlighter
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -2364,16 +2365,10 @@ class RemindersAdapter(
             }
 
             if (hasNotify) {
-                val notifyMatches = Regex("(?i)#notify\\b").findAll(reminderText)
                 val accentSubtleColor = ContextCompat.getColor(context, R.color.accent_subtle)
-                for (notifyMatch in notifyMatches) {
-                    val start = notifyMatch.range.first
-                    var end = notifyMatch.range.last + 1
-                    while (end > start && reminderText[end - 1].isWhitespace()) {
-                        end--
-                    }
+                for (range in TagHighlighter.notifyRanges(reminderText)) {
                     val span = android.text.style.ForegroundColorSpan(accentSubtleColor)
-                    spannable.setSpan(span, start, end, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    spannable.setSpan(span, range.first, range.last + 1, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
 
